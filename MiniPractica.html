@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        img {
+            width: 150px;
+            height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Practica JQUERY</h1>
+    <select name="selectCurso" id="selectCurso"></select>
+        <ul id="listaAlumnos"></ul>
+    <div id="mostarAlumno">
+    </div>
+    <script src="js/jquery-3.7.1.js"></script>
+    <script>
+        // https://apiejemplos.azurewebsites.net/api/Alumnos/FiltrarCurso/2017
+        // https://apiejemplos.azurewebsites.net/api/Alumnos/FindAlumno/72
+//         {
+//   "idAlumno": 72,
+//   "nombre": "Anthony",
+//   "apellidos": "Del Castillo Ruiz",
+//   "imagen": "https://www.thestatesman.com/wp-content/uploads/2020/07/madrid-1-e1594964950955.jpg",
+//   "activo": 1,
+//   "idCurso": 2019
+// }
+        let url = "https://apiejemplos.azurewebsites.net/"
+        let request = "api/Alumnos/Cursos"
+        $.ajax({
+            url:url + request,
+            type:"GET",
+            success: function (data) {
+              $.each(data, (index, curso) => {
+                $("#selectCurso").append(`
+                <option value="${curso}">${curso}</option>
+                `)
+              })
+            }
+        })
+        $("#selectCurso").change(function () {
+            request = "api/Alumnos/FiltrarCurso/" + $(this).val()
+            $.ajax({
+                url:url + request,
+                type:"GET",
+                success: function (data) {
+                    console.log(data);
+                    $("#mostarAlumno").html('<ul id="listaAlumnos"></ul>')
+                    $.each(data, (index, alumno) => {
+                        $("#listaAlumnos").append(`
+                        <li>${alumno.nombre} <button class="btnalumno" value="${alumno.idAlumno}">Detalles</button></li>
+                        `)
+                    })
+                }
+            })
+        })
+        $(document).on("click",".btnalumno", function () {
+            let idalumno = $(this).val();
+            request = "api/Alumnos/FindAlumno/" + idalumno
+            $.ajax({
+                url:url + request,
+                type:"GET",
+                success: function (data) {
+                        $("#mostarAlumno").html(`
+                            <h1>${data.nombre} ${data.apellidos}</h1>
+                            <h1>Alumno: ${data.idAlumno}</h1>
+                            <img src="${data.imagen}"></img>
+                        `)
+                }
+            })
+        })
+    </script>
+</body>
+</html>
